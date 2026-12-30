@@ -1,0 +1,21 @@
+name: gha-probe-specs
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/probe-specs.yml'
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Runner specs
+        run: |
+          echo "=== CPU ==="; nproc; lscpu | grep -E 'Model name|CPU\(s\)' | head -3
+          echo "=== MEM ==="; free -m
+          echo "=== DISK ==="; df -h / | tail -1
+          echo "=== OS ==="; head -2 /etc/os-release; uname -r
+          echo "=== TOOLS ==="; which ffmpeg && ffmpeg -version | head -1; python3 --version; node --version 2>/dev/null || true
+          echo "=== BENCH ==="; python3 -c "import time,hashlib;t=time.time();h=hashlib.sha256();[h.update(b'x'*64) for i in range(300000)];print('sha300k %.2fs'%(time.time()-t))"
+          echo "=== NET ==="; curl -s -o /dev/null -w "google:%{http_code}\n" https://www.google.com
+          echo GHA_PROBE_OK
